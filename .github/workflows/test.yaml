@@ -15,7 +15,7 @@ jobs:
       - name: Run terraform init
         env:
           TF_TOKEN_app_terraform_io: ${{ secrets.TF_API_TOKEN }}
-        run: terraform init -upgrade -no-color
+        run: terraform init -lockfile=readonly -no-color
 
       - name: Check terraform format
         env:
