@@ -87,6 +87,15 @@ resource "cloudflare_dns_record" "txt_discord_verify" {
   ttl     = 1
 }
 
+resource "cloudflare_dns_record" "txt_github_pages_verify" {
+  zone_id = data.cloudflare_zone.hiroxto_net.id
+  name    = "_github-pages-challenge-hiroxto.${data.cloudflare_zone.hiroxto_net.name}"
+  type    = "TXT"
+  content = "5dd7c5ff97f3672793c2191a6fd5af"
+  comment = "For GitHub Pages verified domain"
+  ttl     = 1
+}
+
 resource "cloudflare_dns_record" "txt_spf" {
   zone_id = data.cloudflare_zone.hiroxto_net.id
   name    = data.cloudflare_zone.hiroxto_net.name
