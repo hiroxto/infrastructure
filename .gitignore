@@ -34,6 +34,3 @@ override.tf.json
 terraform.rc
 
 .idea
-
-# Local Codex hooks configuration
-/.codex/hooks.json
