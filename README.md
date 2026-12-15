@@ -16,7 +16,7 @@
 - New Relic
   - 自宅サーバーと Cloudflare 関連のみ
 
-プルリクエスト作成後の plan や，マージ後の apply は自動的に Terraform Cloud で実行される。
+プルリクエスト作成後の plan や，マージ後の apply は GitHub Actions で自動的に実行される。
 
 ## 管理しているドメイン
 
@@ -34,21 +34,30 @@ mise を使用して Terraform をインストールする。
 mise install
 ```
 
-### Terraform Cloud にログイン
-
-Backend に Terraform Cloud を使っているため，Terraform Cloud へのログインを行う。
+### 初期化
 
 ```bash
-terraform login
+mise run init
 ```
 
-### ローカルで実行したい場合: secrets.auto.tfvars を設定
+## GitHub Actions の設定
 
-plan の実行に Terraform Cloud を使わず一時的にローカルで実行したい場合は， secrets.auto.tfvars.example を secrets.auto.tfvars へコピーし，各種変数を設定する。
+### 変数
 
-> [!NOTE]
-> 開発中でも plan は Terraform Cloud で実行されるため，基本的にこの設定は不要。
+Terraform の変数は GitHub Actions の Secrets に登録する。
+secrets.auto.tfvars.example を secrets.auto.tfvars へコピーして値を設定し，まとめて登録する。
 
 ```bash
 cp secrets.auto.tfvars.example secrets.auto.tfvars
+gh secret set --env-file secrets.auto.tfvars
 ```
+
+### AWS の認証
+
+ステートを保存する S3 には，OIDC で IAM ロールを引き受けて接続する。
+IAM ロールと S3 バケットは [hiroxto/infrastructure-bootstrap](https://github.com/hiroxto/infrastructure-bootstrap) で管理している。
+
+以下の Secrets に IAM ロールの ARN を登録する。
+
+- `AWS_PLAN_ROLE_ARN`: plan で使用する
+- `AWS_APPLY_ROLE_ARN`: apply で使用する

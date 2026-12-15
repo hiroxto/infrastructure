@@ -12,10 +12,11 @@
 このプロジェクトでは Terraform で Cloudflare と New Relic の設定を管理する。
 ルート直下にはプロバイダ，変数，出力，Cloudflare 関連のリソースを配置している。
 `observe/` 配下には New Relic のリソースを配置している。
-terraform plan と apply は Terraform Cloud で実行される。
+ステートは S3 に保存し，terraform plan と apply は GitHub Actions で実行する。
 
 ## 関連リポジトリ
 
+- [hiroxto/infrastructure-bootstrap](https://github.com/hiroxto/infrastructure-bootstrap): ステートを保存する S3 バケットと，GitHub Actions が使用する IAM ロールを管理する。
 - [hiroxto/home-server-infrastructure](https://github.com/hiroxto/home-server-infrastructure): 自宅サーバーで稼働するサービスの Docker Compose 設定と，各サービスで使用する設定ファイルを管理する。
 - [hiroxto/home-server-infrastructure-docker](https://github.com/hiroxto/home-server-infrastructure-docker): `home-server-infrastructure` で使用する Docker イメージの Dockerfile と，GitHub Container Registry へデプロイするための設定を管理する。
 
@@ -24,11 +25,10 @@ terraform plan と apply は Terraform Cloud で実行される。
 - `mise run init`: 初期化する
 - `mise run fmt`: コードを整形する
 - `mise run validate`: 構文と設定を検証する
-- `mise run plan`: plan を実行する
-- `mise run ci`: fmt, validate, plan をまとめて実行する
+- `mise run ci`: fmt, validate をまとめて実行する
 
 ## コード変更後の確認内容
 
 Terraform のコード変更後は少なくとも `mise run fmt` と `mise run validate` を実行する。
-リソース差分が発生する変更では `mise run plan` を実行し，想定通りの差分になっていることを確認する。
-`mise run plan` の結果は Terraform Cloud で apply が実行される前提で扱い，ローカルでの apply は行わない。
+リソース差分が発生する変更では，PR の CI で実行される plan の結果を見て，想定通りの差分になっていることを確認する。
+マージ後に GitHub Actions で apply が実行されるため，ローカルでの apply は行わない。
