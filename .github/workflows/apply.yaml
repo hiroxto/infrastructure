@@ -1,0 +1,49 @@
+name: Apply
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: terraform-apply
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-slim
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ secrets.AWS_APPLY_ROLE_ARN }}
+          aws-region: ap-northeast-1
+          mask-aws-account-id: true
+
+      - name: Run terraform init
+        run: terraform init -lockfile=readonly -input=false -no-color
+
+      - name: Run terraform apply
+        env:
+          TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TF_VAR_newrelic_account_id: ${{ secrets.NEWRELIC_ACCOUNT_ID }}
+          TF_VAR_newrelic_api_key: ${{ secrets.NEWRELIC_API_KEY }}
+          TF_VAR_newrelic_region: ${{ secrets.NEWRELIC_REGION }}
+          TF_VAR_admin_gmail_address: ${{ secrets.ADMIN_GMAIL_ADDRESS }}
+          TF_VAR_admin_gws_address: ${{ secrets.ADMIN_GWS_ADDRESS }}
+          TF_VAR_cf_slack_general_webhook_url: ${{ secrets.CF_SLACK_GENERAL_WEBHOOK_URL }}
+          TF_VAR_cf_slack_general_webhook_secret: ${{ secrets.CF_SLACK_GENERAL_WEBHOOK_SECRET }}
+          TF_VAR_cf_slack_tunnel_webhook_url: ${{ secrets.CF_SLACK_TUNNEL_WEBHOOK_URL }}
+          TF_VAR_cf_slack_tunnel_webhook_secret: ${{ secrets.CF_SLACK_TUNNEL_WEBHOOK_SECRET }}
+          TF_VAR_cf_slack_status_webhook_url: ${{ secrets.CF_SLACK_STATUS_WEBHOOK_URL }}
+          TF_VAR_cf_slack_status_webhook_secret: ${{ secrets.CF_SLACK_STATUS_WEBHOOK_SECRET }}
+        run: terraform apply -auto-approve -input=false -no-color -lock-timeout=5m
