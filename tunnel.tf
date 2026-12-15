@@ -14,6 +14,11 @@ resource "cloudflare_zero_trust_tunnel_cloudflared" "eq12_01" {
 
 resource "random_password" "eq12_01_tunnel_secret" {
   length = 64
+
+  # versionを変更するとシークレットが再生成される
+  keepers = {
+    version = "2"
+  }
 }
 
 resource "cloudflare_zero_trust_tunnel_cloudflared_config" "eq12_01" {
