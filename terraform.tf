@@ -1,11 +1,12 @@
 terraform {
-  required_version = ">= 1.7.0"
+  required_version = ">= 1.10.0"
 
-  cloud {
-    organization = "hiroxto"
-    workspaces {
-      name = "infrastructure"
-    }
+  backend "s3" {
+    bucket       = "hiroxto-infrastructure-terraform"
+    key          = "terraform.tfstate"
+    region       = "ap-northeast-1"
+    encrypt      = true
+    use_lockfile = true
   }
 
   required_providers {
