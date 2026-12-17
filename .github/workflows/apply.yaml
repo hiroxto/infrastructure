@@ -31,6 +31,14 @@ jobs:
       - name: Run terraform init
         run: terraform init -lockfile=readonly -input=false -no-color
 
+      - name: Notify Slack of apply start
+        continue-on-error: true
+        uses: ./.github/actions/notify-slack
+        with:
+          webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}
+          operation: apply
+          status: started
+
       - name: Run terraform apply
         env:
           TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -47,3 +55,12 @@ jobs:
           TF_VAR_cf_slack_status_webhook_url: ${{ secrets.CF_SLACK_STATUS_WEBHOOK_URL }}
           TF_VAR_cf_slack_status_webhook_secret: ${{ secrets.CF_SLACK_STATUS_WEBHOOK_SECRET }}
         run: terraform apply -auto-approve -input=false -no-color -lock-timeout=5m
+
+      - name: Notify Slack of apply result
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: ./.github/actions/notify-slack
+        with:
+          webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}
+          operation: apply
+          status: ${{ job.status }}
