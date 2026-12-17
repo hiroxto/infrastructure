@@ -1,0 +1,79 @@
+name: Notify Slack
+description: terraformの実行状況をSlackに通知する
+
+inputs:
+  webhook-url:
+    description: SlackのIncoming Webhook URL
+    required: true
+  operation:
+    description: 実行種別 (plan / apply)
+    required: true
+  status:
+    description: 実行状況 (started / success / failure)
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Send Slack notification
+      shell: bash
+      env:
+        WEBHOOK_URL: ${{ inputs.webhook-url }}
+        OPERATION: ${{ inputs.operation }}
+        STATUS: ${{ inputs.status }}
+        GH_TOKEN: ${{ github.token }}
+        REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        # pull_requestイベントのgithub.shaはマージコミットを指すため、PRの先頭コミットを使う
+        COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      run: |
+        case "$STATUS" in
+          started)
+            title="Run $OPERATION"
+            color="#1563FF"
+            ;;
+          success)
+            title="${OPERATION^} completed"
+            color="#2EB039"
+            ;;
+          failure)
+            title="${OPERATION^} failed"
+            color="#C84034"
+            ;;
+          *)
+            echo "Unknown status: $STATUS" >&2
+            exit 1
+            ;;
+        esac
+
+        commit_message="$(gh api "repos/$GITHUB_REPOSITORY/commits/$COMMIT_SHA" --jq .commit.message)"
+
+        jq -n \
+          --arg color "$color" \
+          --arg title "$title" \
+          --arg run_url "$RUN_URL" \
+          --arg commit_message "$commit_message" \
+          --arg commit_sha "$COMMIT_SHA" \
+          --arg commit_url "$REPO_URL/commit/$COMMIT_SHA" \
+          '
+            # Slackのmrkdwnで制御文字として扱われる3文字をエスケープする
+            def escape: gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;");
+            {
+              attachments: [
+                {
+                  color: $color,
+                  fallback: $title,
+                  title: $title,
+                  fields: [
+                    { title: "GitHub Actions", value: $run_url },
+                    { title: "Commit message", value: ($commit_message | escape) },
+                    { title: "Commit hash", value: "<\($commit_url)|\($commit_sha)>" }
+                  ]
+                }
+              ]
+            }
+          ' |
+          curl --silent --show-error --fail-with-body --max-time 10 \
+            --header 'Content-Type: application/json' \
+            --data @- \
+            "$WEBHOOK_URL"
