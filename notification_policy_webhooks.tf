@@ -1,3 +1,4 @@
+# Cloudflare APIはurlの一部を伏せて返すため、毎回差分が出ないようにurlをignore_changesに含める。urlの変数を変更しても反映されないため、変更時はignore_changesから外す
 resource "cloudflare_notification_policy_webhooks" "slack" {
   account_id = var.cloudflare_account_id
   name       = "Cloudflare Notification"
@@ -6,7 +7,8 @@ resource "cloudflare_notification_policy_webhooks" "slack" {
 
   lifecycle {
     ignore_changes = [
-      secret
+      secret,
+      url,
     ]
   }
 }
@@ -19,7 +21,8 @@ resource "cloudflare_notification_policy_webhooks" "slack_tunnel" {
 
   lifecycle {
     ignore_changes = [
-      secret
+      secret,
+      url,
     ]
   }
 }
@@ -32,7 +35,8 @@ resource "cloudflare_notification_policy_webhooks" "slack_status" {
 
   lifecycle {
     ignore_changes = [
-      secret
+      secret,
+      url,
     ]
   }
 }
