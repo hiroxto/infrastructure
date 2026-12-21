@@ -1,31 +1,4 @@
 #
-# eq12-01
-#
-resource "cloudflare_zero_trust_access_application" "eq12_01_ssh" {
-  account_id           = var.cloudflare_account_id
-  name                 = "eq12-01-ssh"
-  domain               = cloudflare_dns_record.cname_eq12_01_ssh.name
-  type                 = "ssh"
-  app_launcher_visible = false
-  destinations = [
-    {
-      type = "public"
-      uri  = cloudflare_dns_record.cname_eq12_01_ssh.name
-    }
-  ]
-  allowed_idps = [
-    data.cloudflare_zero_trust_access_identity_provider.google.id,
-  ]
-  policies = [
-    {
-      id         = cloudflare_zero_trust_access_policy.admin.id
-      precedence = 1
-    }
-  ]
-  session_duration = "8h"
-}
-
-#
 # Web application
 #
 resource "cloudflare_zero_trust_access_application" "epgstation" {
