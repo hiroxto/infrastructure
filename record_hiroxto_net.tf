@@ -1,15 +1,6 @@
 #
 # CNAME
 #
-resource "cloudflare_dns_record" "cname_eq12_01_ssh" {
-  zone_id = data.cloudflare_zone.hiroxto_net.id
-  name    = "eq12-01-ssh.${data.cloudflare_zone.hiroxto_net.name}"
-  type    = "CNAME"
-  content = local.tunnel_eq12_01_cname
-  proxied = true
-  ttl     = 1
-}
-
 resource "cloudflare_dns_record" "cname_epgstation" {
   zone_id = data.cloudflare_zone.hiroxto_net.id
   name    = "epgstation.${data.cloudflare_zone.hiroxto_net.name}"

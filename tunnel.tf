@@ -74,10 +74,6 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "eq12_01" {
         }
       },
       {
-        hostname = cloudflare_zero_trust_access_application.eq12_01_ssh.domain
-        service  = "ssh://127.0.0.1:9922"
-      },
-      {
         service = "http_status:404"
       }
     ]
