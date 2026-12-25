@@ -22,7 +22,7 @@ runs:
         OPERATION: ${{ inputs.operation }}
         STATUS: ${{ inputs.status }}
         REPO_URL: ${{ github.server_url }}/${{ github.repository }}
-        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        JOB_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/job/${{ job.check_run_id }}
         # pull_requestイベントのgithub.ref_nameは「<PR番号>/merge」になるため、PRのブランチ名を使う
         BRANCH: ${{ github.head_ref || github.ref_name }}
         # pull_requestイベントのgithub.shaはマージコミットを指すため、PRの先頭コミットを使う
@@ -58,7 +58,7 @@ runs:
           --arg title "$title" \
           --arg color "$color" \
           --arg button_style "$button_style" \
-          --arg run_url "$RUN_URL" \
+          --arg job_url "$JOB_URL" \
           --arg branch "$BRANCH" \
           --arg commit_sha "${COMMIT_SHA:0:7}" \
           --arg commit_url "$REPO_URL/commit/$COMMIT_SHA" \
@@ -78,7 +78,7 @@ runs:
                         {
                           type: "button",
                           text: { type: "plain_text", text: "View Logs" },
-                          url: $run_url
+                          url: $job_url
                         }
                         + if $button_style == "" then {} else { style: $button_style } end
                       )
