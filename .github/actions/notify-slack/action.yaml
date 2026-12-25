@@ -21,24 +21,31 @@ runs:
         WEBHOOK_URL: ${{ inputs.webhook-url }}
         OPERATION: ${{ inputs.operation }}
         STATUS: ${{ inputs.status }}
-        GH_TOKEN: ${{ github.token }}
         REPO_URL: ${{ github.server_url }}/${{ github.repository }}
-        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        JOB_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/job/${{ job.check_run_id }}
+        # pull_requestイベントのgithub.ref_nameは「<PR番号>/merge」になるため、PRのブランチ名を使う
+        BRANCH: ${{ github.head_ref || github.ref_name }}
         # pull_requestイベントのgithub.shaはマージコミットを指すため、PRの先頭コミットを使う
         COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       run: |
         case "$STATUS" in
           started)
-            title="Run $OPERATION"
+            emoji="🔨"
+            title="${OPERATION^} Started"
             color="#1563FF"
+            button_style=""
             ;;
           success)
-            title="${OPERATION^} completed"
+            emoji="✅"
+            title="${OPERATION^} Completed"
             color="#2EB039"
+            button_style=""
             ;;
           failure)
-            title="${OPERATION^} failed"
+            emoji="❌"
+            title="${OPERATION^} Failed"
             color="#C84034"
+            button_style="danger"
             ;;
           *)
             echo "Unknown status: $STATUS" >&2
@@ -46,14 +53,14 @@ runs:
             ;;
         esac
 
-        commit_message="$(gh api "repos/$GITHUB_REPOSITORY/commits/$COMMIT_SHA" --jq .commit.message)"
-
         jq -n \
-          --arg color "$color" \
+          --arg emoji "$emoji" \
           --arg title "$title" \
-          --arg run_url "$RUN_URL" \
-          --arg commit_message "$commit_message" \
-          --arg commit_sha "$COMMIT_SHA" \
+          --arg color "$color" \
+          --arg button_style "$button_style" \
+          --arg job_url "$JOB_URL" \
+          --arg branch "$BRANCH" \
+          --arg commit_sha "${COMMIT_SHA:0:7}" \
           --arg commit_url "$REPO_URL/commit/$COMMIT_SHA" \
           '
             # Slackのmrkdwnで制御文字として扱われる3文字をエスケープする
@@ -62,12 +69,27 @@ runs:
               attachments: [
                 {
                   color: $color,
-                  fallback: $title,
-                  title: $title,
-                  fields: [
-                    { title: "GitHub Actions", value: $run_url },
-                    { title: "Commit message", value: ($commit_message | escape) },
-                    { title: "Commit hash", value: "<\($commit_url)|\($commit_sha)>" }
+                  fallback: "\($emoji) \($title)",
+                  blocks: [
+                    {
+                      type: "section",
+                      text: { type: "mrkdwn", text: "\($emoji)  *\($title)*" },
+                      accessory: (
+                        {
+                          type: "button",
+                          text: { type: "plain_text", text: "View Logs" },
+                          url: $job_url
+                        }
+                        + if $button_style == "" then {} else { style: $button_style } end
+                      )
+                    },
+                    {
+                      type: "context",
+                      elements: [
+                        { type: "mrkdwn", text: "*Branch:* `\($branch | escape)`" },
+                        { type: "mrkdwn", text: "*Commit:* <\($commit_url)|\($commit_sha)>" }
+                      ]
+                    }
                   ]
                 }
               ]
