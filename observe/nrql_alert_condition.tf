@@ -141,37 +141,6 @@ resource "newrelic_nrql_alert_condition" "host_rebooted" {
   }
 }
 
-resource "newrelic_nrql_alert_condition" "disk_unmounted" {
-  for_each = toset([
-    "/mnt/dtv",
-    "/mnt/media1",
-    "/mnt/music",
-  ])
-
-  name        = "Disk unmounted (${each.value})"
-  description = "${each.value} のデータが5分間届いていない"
-  policy_id   = newrelic_alert_policy.host_alerts.id
-  enabled     = true
-  type        = "static"
-
-  aggregation_window           = 60
-  aggregation_method           = "event_flow"
-  aggregation_delay            = 120
-  violation_time_limit_seconds = 2592000
-
-  nrql {
-    # mountPointをWHERE句で絞るとマウントが外れたときに0件ではなくデータなしになり、しきい値で判定されないため、filterで絞る
-    query = "SELECT filter(count(*), WHERE mountPoint = '${each.value}') FROM StorageSample WHERE hostname = '${data.newrelic_entity.eq12_01.name}'"
-  }
-
-  critical {
-    operator              = "below"
-    threshold             = 1
-    threshold_duration    = 300
-    threshold_occurrences = "all"
-  }
-}
-
 #
 # System Alerts
 #
