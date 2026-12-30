@@ -331,3 +331,27 @@ resource "newrelic_nrql_alert_condition" "high_disk_inode_usage" {
     threshold_occurrences = "all"
   }
 }
+
+resource "newrelic_nrql_alert_condition" "disk_read_only" {
+  name        = "Disk read-only"
+  description = "ディスクが読み取り専用でマウントされている"
+  policy_id   = newrelic_alert_policy.system_alerts.id
+  enabled     = true
+  type        = "static"
+
+  aggregation_window           = 60
+  aggregation_method           = "event_flow"
+  aggregation_delay            = 120
+  violation_time_limit_seconds = 2592000
+
+  nrql {
+    query = "SELECT filter(count(*), WHERE isReadOnly = 'true') FROM StorageSample WHERE hostname = '${data.newrelic_entity.eq12_01.name}' FACET mountPoint"
+  }
+
+  critical {
+    operator              = "above"
+    threshold             = 0
+    threshold_duration    = 300
+    threshold_occurrences = "all"
+  }
+}
