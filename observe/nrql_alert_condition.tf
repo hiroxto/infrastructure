@@ -88,11 +88,11 @@ resource "newrelic_nrql_alert_condition" "low_application_throughput" {
 }
 
 #
-# System Alerts
+# Host Alerts
 #
 resource "newrelic_nrql_alert_condition" "host_not_reporting" {
   name      = "Host not reporting"
-  policy_id = newrelic_alert_policy.system_alerts.id
+  policy_id = newrelic_alert_policy.host_alerts.id
   enabled   = true
   type      = "static"
 
@@ -117,6 +117,9 @@ resource "newrelic_nrql_alert_condition" "host_not_reporting" {
   }
 }
 
+#
+# System Alerts
+#
 resource "newrelic_nrql_alert_condition" "error_logs" {
   name                         = "Error logs"
   description                  = "WARN/ERROR/FATALのログが検出された"

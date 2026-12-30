@@ -12,3 +12,8 @@ resource "newrelic_alert_policy" "system_alerts" {
   name                = "System Alerts"
   incident_preference = "PER_CONDITION_AND_TARGET"
 }
+
+resource "newrelic_alert_policy" "host_alerts" {
+  name                = "Host Alerts"
+  incident_preference = "PER_CONDITION_AND_TARGET"
+}
