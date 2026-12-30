@@ -117,6 +117,30 @@ resource "newrelic_nrql_alert_condition" "host_not_reporting" {
   }
 }
 
+resource "newrelic_nrql_alert_condition" "host_rebooted" {
+  name        = "Host rebooted"
+  description = "ホストの起動から10分以内のデータが検出された"
+  policy_id   = newrelic_alert_policy.host_alerts.id
+  enabled     = true
+  type        = "static"
+
+  aggregation_window           = 60
+  aggregation_method           = "event_flow"
+  aggregation_delay            = 120
+  violation_time_limit_seconds = 2592000
+
+  nrql {
+    query = "SELECT latest(`host.uptime`) FROM Metric FACET entity.guid, host.hostname"
+  }
+
+  critical {
+    operator              = "below"
+    threshold             = 600
+    threshold_duration    = 60
+    threshold_occurrences = "at_least_once"
+  }
+}
+
 #
 # System Alerts
 #
@@ -272,6 +296,30 @@ resource "newrelic_nrql_alert_condition" "high_disk_inode_usage" {
   critical {
     operator              = "above"
     threshold             = 85
+    threshold_duration    = 300
+    threshold_occurrences = "all"
+  }
+}
+
+resource "newrelic_nrql_alert_condition" "disk_read_only" {
+  name        = "Disk read-only"
+  description = "ディスクが読み取り専用でマウントされている"
+  policy_id   = newrelic_alert_policy.system_alerts.id
+  enabled     = true
+  type        = "static"
+
+  aggregation_window           = 60
+  aggregation_method           = "event_flow"
+  aggregation_delay            = 120
+  violation_time_limit_seconds = 2592000
+
+  nrql {
+    query = "SELECT filter(count(*), WHERE isReadOnly = 'true') FROM StorageSample WHERE hostname = '${data.newrelic_entity.eq12_01.name}' FACET mountPoint"
+  }
+
+  critical {
+    operator              = "above"
+    threshold             = 0
     threshold_duration    = 300
     threshold_occurrences = "all"
   }
