@@ -2,10 +2,11 @@
 # Golden Signals
 #
 resource "newrelic_nrql_alert_condition" "high_application_error_percentage" {
-  name      = "High Application Error percentage"
-  policy_id = newrelic_alert_policy.golden_signals.id
-  enabled   = true
-  type      = "baseline"
+  name        = "High Application Error percentage"
+  description = "アプリケーションのエラー率が予測値を標準偏差の3倍を超えて上回る状態が5分続いた"
+  policy_id   = newrelic_alert_policy.golden_signals.id
+  enabled     = true
+  type        = "baseline"
 
   baseline_direction           = "UPPER_ONLY"
   violation_time_limit_seconds = 2592000
@@ -23,10 +24,11 @@ resource "newrelic_nrql_alert_condition" "high_application_error_percentage" {
 }
 
 resource "newrelic_nrql_alert_condition" "high_application_response_time" {
-  name      = "High Application Response Time"
-  policy_id = newrelic_alert_policy.golden_signals.id
-  enabled   = true
-  type      = "baseline"
+  name        = "High Application Response Time"
+  description = "アプリケーションの応答時間が予測値を標準偏差の3倍を超えて上回る状態が5分続いた"
+  policy_id   = newrelic_alert_policy.golden_signals.id
+  enabled     = true
+  type        = "baseline"
 
   baseline_direction           = "UPPER_ONLY"
   violation_time_limit_seconds = 2592000
@@ -44,10 +46,11 @@ resource "newrelic_nrql_alert_condition" "high_application_response_time" {
 }
 
 resource "newrelic_nrql_alert_condition" "high_cpu" {
-  name      = "High CPU"
-  policy_id = newrelic_alert_policy.golden_signals.id
-  enabled   = true
-  type      = "static"
+  name        = "High CPU"
+  description = "CPU使用率が85%を超える状態が5分続いた"
+  policy_id   = newrelic_alert_policy.golden_signals.id
+  enabled     = true
+  type        = "static"
 
   violation_time_limit_seconds = 2592000
 
@@ -64,10 +67,11 @@ resource "newrelic_nrql_alert_condition" "high_cpu" {
 }
 
 resource "newrelic_nrql_alert_condition" "low_application_throughput" {
-  name      = "Low Application Throughput"
-  policy_id = newrelic_alert_policy.golden_signals.id
-  enabled   = true
-  type      = "baseline"
+  name        = "Low Application Throughput"
+  description = "アプリケーションのスループットが予測値を標準偏差の3倍を超えて下回る状態が5分続いたか、データが10分間届いていない"
+  policy_id   = newrelic_alert_policy.golden_signals.id
+  enabled     = true
+  type        = "baseline"
 
   baseline_direction             = "LOWER_ONLY"
   expiration_duration            = 600
@@ -91,10 +95,11 @@ resource "newrelic_nrql_alert_condition" "low_application_throughput" {
 # Host Alerts
 #
 resource "newrelic_nrql_alert_condition" "host_not_reporting" {
-  name      = "Host not reporting"
-  policy_id = newrelic_alert_policy.host_alerts.id
-  enabled   = true
-  type      = "static"
+  name        = "Host not reporting"
+  description = "ホストからのデータが10分間届いていない"
+  policy_id   = newrelic_alert_policy.host_alerts.id
+  enabled     = true
+  type        = "static"
 
   aggregation_window           = 60
   aggregation_method           = "event_flow"
@@ -168,10 +173,11 @@ resource "newrelic_nrql_alert_condition" "error_logs" {
 }
 
 resource "newrelic_nrql_alert_condition" "slightly_high_cpu" {
-  name      = "Slightly High CPU"
-  policy_id = newrelic_alert_policy.system_alerts.id
-  enabled   = true
-  type      = "static"
+  name        = "Slightly High CPU"
+  description = "CPU使用率が20%を超える状態が60分続いた"
+  policy_id   = newrelic_alert_policy.system_alerts.id
+  enabled     = true
+  type        = "static"
 
   violation_time_limit_seconds = 2592000
 
@@ -188,10 +194,11 @@ resource "newrelic_nrql_alert_condition" "slightly_high_cpu" {
 }
 
 resource "newrelic_nrql_alert_condition" "high_memory_usage" {
-  name      = "High Memory Usage"
-  policy_id = newrelic_alert_policy.system_alerts.id
-  enabled   = true
-  type      = "static"
+  name        = "High Memory Usage"
+  description = "メモリ使用率がしきい値（Warning: 80%、Critical: 90%）を超える状態が5分続いた"
+  policy_id   = newrelic_alert_policy.system_alerts.id
+  enabled     = true
+  type        = "static"
 
   aggregation_window           = 300
   aggregation_method           = "event_flow"
@@ -219,6 +226,7 @@ resource "newrelic_nrql_alert_condition" "high_memory_usage" {
 
 resource "newrelic_nrql_alert_condition" "storage_usage" {
   name               = "Disk Usage"
+  description        = "ディスク使用率がしきい値（Warning: 60%、Critical: 75%）を超える状態が5分続いた"
   policy_id          = newrelic_alert_policy.system_alerts.id
   enabled            = true
   type               = "static"
@@ -247,6 +255,7 @@ resource "newrelic_nrql_alert_condition" "storage_usage" {
 
 resource "newrelic_nrql_alert_condition" "low_disk_free_space" {
   name               = "Low Disk Free Space"
+  description        = "ディスクの空き容量の割合がしきい値（Warning: 20%、Critical: 10%）を下回る状態が5分続いた"
   policy_id          = newrelic_alert_policy.system_alerts.id
   enabled            = true
   type               = "static"
@@ -275,6 +284,7 @@ resource "newrelic_nrql_alert_condition" "low_disk_free_space" {
 
 resource "newrelic_nrql_alert_condition" "high_disk_inode_usage" {
   name               = "High Disk Inode Usage"
+  description        = "ディスクのinode使用率がしきい値（Warning: 70%、Critical: 85%）を超える状態が5分続いた"
   policy_id          = newrelic_alert_policy.system_alerts.id
   enabled            = true
   type               = "static"
